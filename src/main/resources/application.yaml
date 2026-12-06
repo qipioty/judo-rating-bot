@@ -1,3 +1,6 @@
 spring:
   application:
     name: judo-rating-bot
+telegram:
+  botName: judo_ranking_bot
+  token: ${TOKEN}
