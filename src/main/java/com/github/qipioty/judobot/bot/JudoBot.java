@@ -1,5 +1,6 @@
 package com.github.qipioty.judobot.bot;
 
+import com.github.qipioty.judobot.command.CommandRouter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -13,11 +14,14 @@ public class JudoBot extends TelegramLongPollingBot {
 
     private final String botName;
     private final String token;
+    private final CommandRouter router;
 
     public JudoBot(@Value("${telegram.botName}") String botName,
-                   @Value("${telegram.token}") String token) {
+                   @Value("${telegram.token}") String token,
+                   CommandRouter router) {
         this.botName = botName;
         this.token = token;
+        this.router = router;
     }
 
     @Override
@@ -36,17 +40,10 @@ public class JudoBot extends TelegramLongPollingBot {
             return;
         }
         Message message = update.getMessage();
-        long chatId = message.getChatId();
-
-        String responseText;
-        if (!message.hasText()) {
-            responseText = "Я понимаю только текст";
-        } else if ("/start".equals(message.getText())) {
-            responseText = "Добро пожаловать! Я бот с мировым рейтингом дзюдо.";
-        } else {
-            responseText = "Вы написали: " + message.getText();
-        }
-        send(chatId, responseText);
+        String answer = message.hasText()
+                ? router.handle(message.getText())
+                : "Я понимаю только текст";
+        send(message.getChatId(), answer);
     }
 
     private void send(long chatId, String text) {
