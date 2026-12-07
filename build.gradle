@@ -20,6 +20,7 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.telegram:telegrambots-spring-boot-starter:5.4.0.1'
+	implementation 'com.fasterxml.jackson.core:jackson-databind:2.21.8'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
