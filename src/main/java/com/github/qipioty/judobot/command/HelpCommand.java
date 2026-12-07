@@ -15,6 +15,8 @@ public class HelpCommand implements BotCommand {
         return "Доступные команды:\n"
                 + "/start: приветствие\n"
                 + "/help: список команд\n"
-                + "Скоро появятся /rank и /judoka.";
+                + "/weights: весовые категории\n"
+                + "/rank пол вес: топ мирового рейтинга, например /rank m -73\n"
+                + "Скоро появится /judoka.";
     }
 }
