@@ -13,18 +13,22 @@ import org.springframework.stereotype.Component;
 public class CommandRouter {
 
     private static final Logger log = LoggerFactory.getLogger(CommandRouter.class);
+    private static final String API_ERROR = "Данные IJF временно недоступны, попробуйте позже.";
 
     private final Map<String, BotCommand> commands;
+    private final List<CallbackHandler> callbackHandlers;
 
-    public CommandRouter(List<BotCommand> commandList) {
+    public CommandRouter(List<BotCommand> commandList,
+                         List<CallbackHandler> callbackHandlers) {
         this.commands = commandList.stream()
                 .collect(Collectors.toMap(BotCommand::name, Function.identity()));
+        this.callbackHandlers = callbackHandlers;
     }
 
-    public String handle(String text) {
+    public Reply handle(String text) {
         String trimmed = text.trim();
         if (!trimmed.startsWith("/")) {
-            return "Не понял. Напишите /help, чтобы увидеть список команд.";
+            return Reply.text("Не понял. Напишите /help, чтобы увидеть список команд.");
         }
         String[] parts = trimmed.split("\\s+", 2);
         String name = parts[0].toLowerCase();
@@ -36,13 +40,27 @@ public class CommandRouter {
 
         BotCommand command = commands.get(name);
         if (command == null) {
-            return "Неизвестная команда. Напишите /help.";
+            return Reply.text("Неизвестная команда. Напишите /help.");
         }
         try {
-            return command.execute(args);
+            return command.reply(args);
         } catch (IjfApiException e) {
             log.error("Ошибка при работе с IJF API", e);
-            return "Данные IJF временно недоступны, попробуйте позже.";
+            return Reply.text(API_ERROR);
         }
+    }
+
+    public Reply handleCallback(String data) {
+        for (CallbackHandler handler : callbackHandlers) {
+            if (data.startsWith(handler.prefix())) {
+                try {
+                    return handler.handle(data);
+                } catch (IjfApiException e) {
+                    log.error("Ошибка при работе с IJF API", e);
+                    return Reply.text(API_ERROR);
+                }
+            }
+        }
+        return Reply.text("Эта кнопка устарела. Напишите /help.");
     }
 }
