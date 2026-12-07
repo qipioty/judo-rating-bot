@@ -17,16 +17,19 @@ public class CommandRouter {
 
     private final Map<String, BotCommand> commands;
     private final List<CallbackHandler> callbackHandlers;
+    private final MainMenu menu;
 
     public CommandRouter(List<BotCommand> commandList,
-                         List<CallbackHandler> callbackHandlers) {
+                         List<CallbackHandler> callbackHandlers,
+                         MainMenu menu) {
         this.commands = commandList.stream()
                 .collect(Collectors.toMap(BotCommand::name, Function.identity()));
         this.callbackHandlers = callbackHandlers;
+        this.menu = menu;
     }
 
     public Reply handle(String text) {
-        String trimmed = text.trim();
+        String trimmed = menu.toCommand(text).trim();
         if (!trimmed.startsWith("/")) {
             return Reply.text("Не понял. Напишите /help, чтобы увидеть список команд.");
         }

@@ -1,6 +1,7 @@
 package com.github.qipioty.judobot.bot;
 
 import com.github.qipioty.judobot.command.CommandRouter;
+import com.github.qipioty.judobot.command.MainMenu;
 import com.github.qipioty.judobot.command.Reply;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +17,9 @@ import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 @Component
@@ -27,13 +30,16 @@ public class JudoBot extends TelegramLongPollingBot {
     private final String botName;
     private final String token;
     private final CommandRouter router;
+    private final MainMenu menu;
 
     public JudoBot(@Value("${telegram.botName}") String botName,
                    @Value("${telegram.token}") String token,
-                   CommandRouter router) {
+                   CommandRouter router,
+                   MainMenu menu) {
         this.botName = botName;
         this.token = token;
         this.router = router;
+        this.menu = menu;
     }
 
     @Override
@@ -78,6 +84,8 @@ public class JudoBot extends TelegramLongPollingBot {
         response.setText(reply.text());
         if (reply.hasButtons()) {
             response.setReplyMarkup(keyboard(reply));
+        } else {
+            response.setReplyMarkup(menuKeyboard());
         }
         try {
             execute(response);
@@ -125,6 +133,19 @@ public class JudoBot extends TelegramLongPollingBot {
         }
         InlineKeyboardMarkup markup = new InlineKeyboardMarkup();
         markup.setKeyboard(rows);
+        return markup;
+    }
+
+    private ReplyKeyboardMarkup menuKeyboard() {
+        List<KeyboardRow> rows = new ArrayList<>();
+        for (List<String> labels : menu.rows()) {
+            KeyboardRow row = new KeyboardRow();
+            row.addAll(labels);
+            rows.add(row);
+        }
+        ReplyKeyboardMarkup markup = new ReplyKeyboardMarkup();
+        markup.setKeyboard(rows);
+        markup.setResizeKeyboard(true);
         return markup;
     }
 }
