@@ -16,7 +16,7 @@ public class HelpCommand implements BotCommand {
                 + "/start: приветствие\n"
                 + "/help: список команд\n"
                 + "/weights: весовые категории\n"
-                + "/rank пол вес: топ мирового рейтинга, например /rank m -73\n"
-                + "Скоро появится /judoka.";
+                + "/rank пол вес [страница]: топ мирового рейтинга, например /rank m -73\n"
+                + "/judoka фамилия: найти спортсмена, например /judoka Arbuzov";
     }
 }
