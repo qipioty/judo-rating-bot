@@ -11,8 +11,8 @@ public class StartCommand implements BotCommand {
     }
 
     @Override
-    public String execute(String args) {
-        return "Добро пожаловать! Я бот с мировым рейтингом дзюдо.\n"
-                + "Напишите /help, чтобы увидеть список команд.";
+    public Reply reply(String args) {
+        return Reply.text("Добро пожаловать! Я бот с мировым рейтингом дзюдо.\n"
+                + "Напишите /help, чтобы увидеть список команд.");
     }
 }

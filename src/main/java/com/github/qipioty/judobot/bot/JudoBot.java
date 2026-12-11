@@ -90,7 +90,7 @@ public class JudoBot extends TelegramLongPollingBot {
         try {
             execute(response);
         } catch (TelegramApiException e) {
-            throw new IllegalStateException("Не удалось отправить сообщение", e);
+            log.error("Не удалось отправить сообщение: {}", e.getMessage());
         }
     }
 

@@ -36,15 +36,15 @@ public class JudokaCommand implements BotCommand {
     }
 
     @Override
-    public String execute(String args) {
+    public Reply reply(String args) {
         String query = args.trim();
         if (query.isEmpty()) {
-            return USAGE;
+            return Reply.text(USAGE);
         }
         List<JudokaInfo> found = search(query);
         Map<Integer, String> weightNames =
                 found.isEmpty() ? Map.of() : weightService.weightNames();
-        return formatter.format(query, found, weightNames);
+        return Reply.text(formatter.format(query, found, weightNames));
     }
 
     private List<JudokaInfo> search(String query) {

@@ -40,11 +40,6 @@ public class RankCommand implements BotCommand, CallbackHandler {
     }
 
     @Override
-    public String execute(String args) {
-        return reply(args).text();
-    }
-
-    @Override
     public Reply reply(String args) {
         String trimmed = args.trim();
         if (trimmed.isEmpty()) {
@@ -86,18 +81,34 @@ public class RankCommand implements BotCommand, CallbackHandler {
 
     @Override
     public Reply handle(String data) {
-        String[] p = data.split(":");
-        try {
-            return switch (p[1]) {
-                case "g" -> genderChoice();
-                case "w" -> weightChoice(genderByCode(p[2]));
-                case "r" -> rankingById(genderByCode(p[2]),
-                        Integer.parseInt(p[3]), Integer.parseInt(p[4]));
-                default -> staleButton();
-            };
-        } catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
+        if ((PREFIX + "g").equals(data)) {
+            return genderChoice();
+        }
+        String[] parts = data.split(":", -1);
+        if (parts.length < 3 || !data.startsWith(PREFIX)) {
             return staleButton();
         }
+        Gender gender = genderByCode(parts[2]);
+        if (gender == null) {
+            return staleButton();
+        }
+        return switch (parts[1]) {
+            case "w" -> parts.length == 3 ? weightChoice(gender) : staleButton();
+            case "r" -> parts.length == 5 ? rankingFromCallback(gender, parts[3], parts[4]) : staleButton();
+            default -> staleButton();
+        };
+    }
+
+    private Reply rankingFromCallback(Gender gender, String weight, String pageNumber) {
+        int weightId;
+        int page;
+        try {
+            weightId = Integer.parseInt(weight);
+            page = Integer.parseInt(pageNumber);
+        } catch (NumberFormatException e) {
+            return staleButton();
+        }
+        return page > 0 ? rankingById(gender, weightId, page) : staleButton();
     }
 
     private Reply genderChoice() {
@@ -166,7 +177,11 @@ public class RankCommand implements BotCommand, CallbackHandler {
     }
 
     private Gender genderByCode(String code) {
-        return "f".equals(code) ? Gender.FEMALE : Gender.MALE;
+        return switch (code) {
+            case "m" -> Gender.MALE;
+            case "f" -> Gender.FEMALE;
+            default -> null;
+        };
     }
 
     private Gender parseGender(String value) {

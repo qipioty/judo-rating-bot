@@ -21,7 +21,7 @@ public class WeightsCommand implements BotCommand {
     }
 
     @Override
-    public String execute(String args) {
+    public Reply reply(String args) {
         StringBuilder text = new StringBuilder("Весовые категории (взрослые):");
         for (Gender gender : Gender.values()) {
             String weights = weightService.getWeights(gender).stream()
@@ -29,6 +29,6 @@ public class WeightsCommand implements BotCommand {
                     .collect(Collectors.joining(", "));
             text.append("\n\n").append(gender.title()).append(": ").append(weights);
         }
-        return text.toString();
+        return Reply.text(text.toString());
     }
 }
